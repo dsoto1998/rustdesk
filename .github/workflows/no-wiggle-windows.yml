@@ -84,6 +84,15 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Ensure unzip for the Flutter installer
+        # The runner's Git bash has no unzip; subosito/flutter-action's setup.sh needs it.
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip -y --no-progress
+            echo "C:\\ProgramData\\chocolatey\\bin" >> "$GITHUB_PATH"
+          fi
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
