@@ -2105,28 +2105,11 @@ class InputModel {
   }
 
   bool _checkPeerControlProtected(double x, double y) {
-    if (isViewOnly && showMyCursor) {
-      lastMousePos = ui.Offset(x, y);
-      return false;
-    }
-
-    final cursorModel = parent.target!.cursorModel;
-    if (cursorModel.isPeerControlProtected) {
-      lastMousePos = ui.Offset(x, y);
-      return true;
-    }
-
-    if (!cursorModel.gotMouseControl) {
-      bool selfGetControl =
-          (x - lastMousePos.dx).abs() > kMouseControlDistance ||
-              (y - lastMousePos.dy).abs() > kMouseControlDistance;
-      if (selfGetControl) {
-        cursorModel.gotMouseControl = true;
-      } else {
-        lastMousePos = ui.Offset(x, y);
-        return true;
-      }
-    }
+    // Local patch: never yield mouse control to the controlled side.
+    // Upstream drops all moves and clicks after the host reports a cursor
+    // move, until the local pointer travels kMouseControlDistance px. Any
+    // stray host cursor move (automation, display change) then makes the
+    // session look frozen until the mouse is wiggled.
     lastMousePos = ui.Offset(x, y);
     return false;
   }
